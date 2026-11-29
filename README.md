@@ -57,11 +57,16 @@ pip install -r requirements.txt
 # 4. Instalar herramientas estáticas adicionales
 pip install bandit mypy
 
-# 5. Descargar el modelo de Ollama
-ollama pull llama3.2:3b
+# 5. Instalar Ollama (si aún no lo tienes)
+# Descarga e instala desde https://ollama.com según tu sistema operativo.
+# Linux:
+#   curl -fsSL https://ollama.com/install.sh | sh
+# Verifica:
+#   ollama --version
 
-# 6. Iniciar Ollama
+# 6. Iniciar Ollama y descargar el modelo
 ollama serve
+ollama pull llama3.2:3b
 
 # 7. Ejecutar la aplicación
 streamlit run app.py

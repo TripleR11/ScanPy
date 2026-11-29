@@ -933,7 +933,7 @@ header {
       <!-- Instalación -->
       <section id="instalacion">
         <h2>Guía de reproducción local</h2>
-        <p>Cualquier lector puede replicar ScanPy en su máquina en cinco pasos. El proyecto está diseñado para ejecutarse completamente sin conexión a internet una vez descargado el modelo de Ollama.</p>
+        <p>Cualquier lector puede replicar ScanPy en su máquina en seis pasos. El proyecto está diseñado para ejecutarse completamente sin conexión a internet una vez descargado el modelo de Ollama.</p>
 
         <div class="steps-list">
           <div class="step">
@@ -966,6 +966,22 @@ pip install bandit mypy</code></pre>
           <div class="step">
             <div class="step-number">3</div>
             <div class="step-content">
+              <h4>Instala Ollama</h4>
+              <p>Descarga e instala Ollama desde https://ollama.com según tu sistema operativo.</p>
+              <div class="copy-wrapper">
+                <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                <pre><code># Linux:
+curl -fsSL https://ollama.com/install.sh | sh
+
+# Verifica la instalación:
+ollama --version</code></pre>
+              </div>
+              <p class="copy-hint" style="font-size:0.85rem;color:var(--text-muted);margin-top:0.5rem;">En Windows y macOS, descarga el instalador desde <a href="https://ollama.com" target="_blank" rel="noopener noreferrer">ollama.com</a>.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-number">4</div>
+            <div class="step-content">
               <h4>Prepara Ollama</h4>
               <p>Inicia el servidor local y descarga el modelo de lenguaje configurado en <code>config.py</code>.</p>
               <div class="copy-wrapper">
@@ -976,7 +992,7 @@ ollama pull llama3.2:3b</code></pre>
             </div>
           </div>
           <div class="step">
-            <div class="step-number">4</div>
+            <div class="step-number">5</div>
             <div class="step-content">
               <h4>Ejecuta la aplicación</h4>
               <p>Inicia la interfaz web con Streamlit.</p>
@@ -987,7 +1003,7 @@ ollama pull llama3.2:3b</code></pre>
             </div>
           </div>
           <div class="step">
-            <div class="step-number">5</div>
+            <div class="step-number">6</div>
             <div class="step-content">
               <h4>Analiza tu código</h4>
               <p>Abre <code>http://localhost:8501</code>, pega o sube un archivo <code>.py</code> y presiona <strong>Ejecutar análisis</strong>.</p>

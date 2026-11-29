@@ -66,7 +66,24 @@ ScanPy usa `bandit` (seguridad) y `mypy` (tipos). Instálalos explícitamente:
 pip install bandit mypy
 ```
 
-### Paso 5: Configurar Ollama
+### Paso 5: Instalar Ollama
+
+Si aún no tienes Ollama instalado, descárgalo e instálalo desde https://ollama.com:
+
+- **Windows / macOS:** descarga el instalador desde ollama.com y ejecútalo.
+- **Linux:** ejecuta en terminal:
+
+   ```bash
+   curl -fsSL https://ollama.com/install.sh | sh
+   ```
+
+Verifica que esté instalado:
+
+   ```bash
+   ollama --version
+   ```
+
+### Paso 6: Configurar Ollama
 
 1. Inicia Ollama en una terminal:
 
@@ -84,7 +101,7 @@ pip install bandit mypy
 
 3. Verifica que Ollama responde en `http://localhost:11434`.
 
-### Paso 6: Ejecutar ScanPy
+### Paso 7: Ejecutar ScanPy
 
 ```bash
 streamlit run app.py
