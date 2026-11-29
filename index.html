@@ -845,7 +845,7 @@ header {
       <section id="solucion">
         <h2>Arquitectura y Solución: Enfoque Híbrido</h2>
         <p>Un LLM por sí solo tiende a alucinar números de línea o problemas inexistentes si se le pide un diagnóstico sin contexto. Por el contrario, los linters tradicionales (pylint, flake8, bandit, mypy, radon) son excelentes para detectar violaciones deterministas, pero no aportan contexto semántico sobre por qué un bloque de código se siente "generado" o cómo podría refactorizarse de forma idiomática.</p>
-        <p>ScanPy resuelve esto en dos fases. La primera recopila evidencia objetiva: ejecuta el análisis estático y aplica 13 heurísticas de estilo (docstrings, uniformidad de líneas, nombres genéricos, manejo de errores, idioma mezclado, comentarios obvios, entre otras) para calcular un puntaje de probabilidad de autoría por IA. La segunda fase consolida esa evidencia en <code>report.py</code> y la envía a un modelo local a través de Ollama (<code>llama3.2:3b</code>), que emite un diagnóstico estructurado en JSON confirmando, descartando o complementando los hallazgos.</p>
+        <p>ScanPy resuelve esto en dos fases. La primera recopila evidencia objetiva: ejecuta el análisis estático y aplica 13 heurísticas de estilo (docstrings, uniformidad de líneas, nombres genéricos, manejo de errores, idioma mezclado, comentarios obvios, entre otras) para calcular un puntaje de probabilidad de autoría por IA. La segunda fase consolida esa evidencia en <code>report.py</code> y la envía a un modelo local a través de Ollama (<code>qwen2.5-coder:3b</code>), que emite un diagnóstico estructurado en JSON confirmando, descartando o complementando los hallazgos.</p>
 
         <div class="diagram-section">
           <div class="diagram-card">
@@ -926,7 +926,7 @@ header {
           <span class="badge">bandit</span>
           <span class="badge">mypy</span>
           <span class="badge">Ollama</span>
-          <span class="badge">llama3.2:3b</span>
+          <span class="badge">qwen2.5-coder:3b</span>
         </div>
       </section>
 
@@ -987,7 +987,7 @@ ollama --version</code></pre>
               <div class="copy-wrapper">
                 <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
                 <pre><code>ollama serve
-ollama pull llama3.2:3b</code></pre>
+ollama pull qwen2.5-coder:3b</code></pre>
               </div>
             </div>
           </div>

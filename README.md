@@ -36,7 +36,7 @@ Entrada (código .py)  →  Análisis estático  →  Heurísticas IA  →  LLM 
 
 - Python 3.10 o superior
 - Ollama instalado y corriendo (`ollama serve`)
-- Un modelo descargado (por defecto `llama3.2:3b`, configurable en `config.py`)
+- Un modelo descargado (por defecto `qwen2.5-coder:3b`, configurable en `config.py`)
 - 8 GB RAM mínimo recomendado (16 GB recomendado)
 
 ## Instalación
@@ -66,7 +66,7 @@ pip install bandit mypy
 
 # 6. Iniciar Ollama y descargar el modelo
 ollama serve
-ollama pull llama3.2:3b
+ollama pull qwen2.5-coder:3b
 
 # 7. Ejecutar la aplicación
 streamlit run app.py

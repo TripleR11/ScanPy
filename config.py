@@ -1,7 +1,7 @@
 """Configuración central: modelo LLM, URL de Ollama y umbrales de malas prácticas."""
 
 OLLAMA_URL = "http://localhost:11434"
-MODELO = "llama3.2:3b"
+MODELO = "qwen2.5-coder:3b"
 
 # Umbrales para reglas de malas prácticas
 UMBRAL_FUNCION_LARGA = 30

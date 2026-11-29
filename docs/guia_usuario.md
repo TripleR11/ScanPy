@@ -91,10 +91,10 @@ Verifica que esté instalado:
    ollama serve
    ```
 
-2. Descarga el modelo configurado por defecto (`llama3.2:3b`):
+2. Descarga el modelo configurado por defecto (`qwen2.5-coder:3b`):
 
    ```bash
-   ollama pull llama3.2:3b
+   ollama pull qwen2.5-coder:3b
    ```
 
    Puedes usar otro modelo editando `config.py` (variable `MODELO`).
@@ -211,7 +211,7 @@ Edita el archivo `config.py` para ajustar el comportamiento:
 
 ```python
 OLLAMA_URL = "http://localhost:11434"
-MODELO = "llama3.2:3b"
+MODELO = "qwen2.5-coder:3b"
 
 # Umbrales de malas prácticas
 UMBRAL_FUNCION_LARGA = 30
@@ -252,7 +252,7 @@ Copia el contenido de cualquiera de estos archivos al área de texto y ejecuta e
 | Problema | Posible causa | Solución |
 |----------|---------------|----------|
 | `No se pudo conectar con Ollama` | Ollama no está corriendo | Ejecuta `ollama serve` en otra terminal |
-| `Modelo no encontrado` | El modelo no está descargado | Ejecuta `ollama pull llama3.2:3b` |
+| `Modelo no encontrado` | El modelo no está descargado | Ejecuta `ollama pull qwen2.5-coder:3b` |
 | `bandit / mypy no encontrados` | Herramientas no instaladas | `pip install bandit mypy` |
 | Código vacío | No se pegó ni subió código | Ingresa código en el área de texto o sube un `.py` |
 | JSON inválido del LLM | El modelo respondió mal formado | Se reintenta automáticamente una vez |
