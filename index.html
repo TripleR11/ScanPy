@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScanPy – Analizador de Código Python con LLM Local</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --surface: #111827;
+      --surface-hover: #161e2e;
+      --border: #1f2937;
+      --border-focus: #06b6d4;
+      --text: #e5e7eb;
+      --text-muted: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-green: #10b981;
+      --accent-purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.10), rgba(168, 85, 247, 0.05));
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 1rem; }
+
+    .logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    nav { margin-top: 0.75rem; display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--accent-cyan); }
+
+    main { padding: 3rem 1rem; }
+
+    section { margin-bottom: 4rem; }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 2rem 0 1rem;
+      color: var(--accent-cyan);
+    }
+
+    h3 { font-size: 1.125rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
+
+    p { color: var(--text-muted); margin-bottom: 1rem; }
+
+    .subtitle {
+      font-size: 1.125rem;
+      color: var(--text-muted);
+      max-width: 600px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-right: 0.5rem;
+    }
+    .badge-cyan { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-purple { background: rgba(168, 85, 247, 0.15); color: var(--accent-purple); border: 1px solid rgba(168, 85, 247, 0.3); }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: var(--accent-green); border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 { color: var(--text); margin-top: 0; }
+
+    .grid { display: grid; gap: 1rem; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+
+    .feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .feature h4 { font-size: 1rem; color: var(--text); margin-bottom: 0.5rem; }
+    .feature p { font-size: 0.9rem; color: var(--text-muted); margin: 0; }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #0b1120;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      color: var(--accent-cyan);
+    }
+
+    pre {
+      font-family: 'JetBrains Mono', monospace;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .steps { counter-reset: step; list-style: none; padding: 0; }
+    .steps li { counter-increment: step; margin-bottom: 1.5rem; padding-left: 3rem; position: relative; }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0.1rem;
+      width: 2rem;
+      height: 2rem;
+      background: var(--accent-cyan);
+      color: #00151a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .table-wrap { overflow-x: auto; margin: 1rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em; }
+    tr:hover { background: var(--surface-hover); }
+
+    .cta {
+      background: linear-gradient(135deg, var(--accent-cyan), #0891b2);
+      color: #00151a;
+      border: none;
+      border-radius: 8px;
+      padding: 1rem 2rem;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform 0.2s;
+    }
+    .cta:hover { transform: translateY(-2px); }
+
+    .cta-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      margin-left: 0.75rem;
+    }
+    .cta-outline:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 1.75rem; }
+      nav { gap: 1rem; }
+      .cta, .cta-outline { width: 100%; margin-left: 0; margin-top: 0.5rem; display: block; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="logo">🧬 ScanPy</div>
+    <nav>
+      <a href="#problema">El problema</a>
+      <a href="#propuesta">Nuestra propuesta</a>
+      <a href="#como-usar">Guía de uso</a>
+      <a href="#caracteristicas">Características</a>
+      <a href="https://github.com/tu-usuario/ScanPy" target="_blank">Ver en GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Hero -->
+  <section id="hero">
+    <h1>Analizador de código Python con LLM local</h1>
+    <p class="subtitle">Detecta errores, malas prácticas y estima si un código fue generado por IA — todo 100 % offline en tu máquina.</p>
+    <div style="margin-top: 1.5rem;">
+      <a href="#como-usar" class="cta">Empezar a usar</a>
+      <a href="https://github.com/tu-usuario/ScanPy" target="_blank" class="cta cta-outline">Código en GitHub</a>
+    </div>
+    <div style="margin-top: 1rem;">
+      <span class="badge badge-cyan">LLM Local</span>
+      <span class="badge badge-purple">100% Offline</span>
+      <span class="badge badge-green">Python</span>
+      <span class="badge badge-cyan">Streamlit</span>
+    </div>
+  </section>
+
+  <!-- Problema -->
+  <section id="problema">
+    <h2>El problema que enfrentamos</h2>
+    <p>Cada vez más código se genera con asistentes de IA. Eso acelera el desarrollo, pero plantea riesgos:</p>
+    <div class="grid grid-3">
+      <div class="feature">
+        <h4>⚠️ Código de origen incierto</h4>
+        <p>Es difícil saber si un archivo fue escrito por un humano o generado por un modelo, afectando auditorías y revisión de código.</p>
+      </div>
+      <div class="feature">
+        <h4>🐞 Errores silenciosos</h4>
+        <p>División por cero, variables indefinidas, imports no usados y `except:` vacíos llegan a producción sin ser detectados a tiempo.</p>
+      </div>
+      <div class="feature">
+        <h4>🧹 Malas prácticas ocultas</h4>
+        <p>Funciones largas, complejidad ciclomática alta, parámetros mutables por defecto y bloques duplicados degradan la mantenibilidad.</p>
+      </div>
+    </div>
+    <div class="feature" style="margin-top: 1rem;">
+      <h4>🔒 Privacidad y costos</h4>
+      <p>Enviar código a APIs en la nube expone datos sensibles y genera costos recurrentes. Necesitamos una solución que funcione completamente local.</p>
+    </div>
+  </section>
+
+  <!-- Propuesta -->
+  <section id="propuesta">
+    <h2>Nuestra propuesta: ScanPy</h2>
+    <p>ScanPy es un analizador de código fuente híbrido que combina <strong>análisis estático objetivo</strong> con un <strong>modelo de lenguaje local</strong> a través de Ollama. Todo corre en tu máquina, sin enviar código a internet.</p>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>🔍 Análisis estático</h3>
+        <p>Integra pylint, flake8, radon, ast, bandit y mypy para detectar errores y malas prácticas con evidencia objetiva.</p>
+      </div>
+      <div class="card">
+        <h3>🤖 LLM local (Ollama)</h3>
+        <p>Un modelo local complementa el diagnóstico, estima la probabilidad de autoría por IA y propone mejoras concretas.</p>
+      </div>
+      <div class="card">
+        <h3>📊 5 paneles de resultados</h3>
+        <p>Resumen ejecutivo, detección de IA, errores, malas prácticas y código anotado con marcas por línea.</p>
+      </div>
+      <div class="card">
+        <h3>💾 Exportación JSON</h3>
+        <p>Descarga el reporte completo con todos los hallazgos, severidades y orígenes (estático vs LLM).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cómo usar -->
+  <section id="como-usar">
+    <h2>Guía rápida de uso</h2>
+    <p>Ponte en marcha en cinco pasos:</p>
+    <ol class="steps">
+      <li>
+        <strong>Clona el repositorio</strong>
+        <pre>git clone https://github.com/tu-usuario/ScanPy.git
+cd ScanPy</pre>
+      </li>
+      <li>
+        <strong>Instala dependencias</strong>
+        <pre>python -m venv venv
+venv\Scripts\activate        # Windows
+# source venv/bin/activate  # macOS/Linux
+pip install -r requirements.txt
+pip install bandit mypy</pre>
+      </li>
+      <li>
+        <strong>Prepara Ollama</strong>
+        <pre>ollama serve
+ollama pull llama3.2:3b</pre>
+      </li>
+      <li>
+        <strong>Ejecuta ScanPy</strong>
+        <pre>streamlit run app.py</pre>
+      </li>
+      <li>
+        <strong>Analiza tu código</strong>
+        <p>Abre <code>http://localhost:8501</code>, pega o sube un archivo <code>.py</code>, ajusta los umbrales si lo deseas y presiona <strong>Ejecutar análisis</strong>.</p>
+      </li>
+    </ol>
+    <p>Consulta la <a href="docs/guia_usuario.md" target="_blank">guía de usuario completa</a> para instalación detallada, configuración avanzada y solución de problemas.</p>
+  </section>
+
+  <!-- Características -->
+  <section id="caracteristicas">
+    <h2>Características principales</h2>
+    <div class="grid grid-3">
+      <div class="feature">
+        <h4>🐞 Detección de errores</h4>
+        <p>Sintaxis, división por cero literal, variables indefinidas, `except:` vacío, imports no usados, problemas de tipos y seguridad.</p>
+      </div>
+      <div class="feature">
+        <h4>🧹 Malas prácticas</h4>
+        <p>Funciones largas, complejidad alta, demasiados parámetros, anidamiento profundo, parámetros mutables, magic numbers y bloques duplicados.</p>
+      </div>
+      <div class="feature">
+        <h4>🤖 Detección de IA</h4>
+        <p>13 heurísticas de estilo + diagnóstico del LLM local. Resultado como estimación explicable, no veredicto absoluto.</p>
+      </div>
+      <div class="feature">
+        <h4>💻 Código anotado</h4>
+        <p>Vista del código con emojis por línea y tooltips que muestran la descripción de cada hallazgo.</p>
+      </div>
+      <div class="feature">
+        <h4>📊 Filtros y exportación</h4>
+        <p>Filtra hallazgos por severidad, visualiza badges de origen (estático vs LLM) y descarga el reporte en JSON.</p>
+      </div>
+      <div class="feature">
+        <h4>🛠️ Umbrales ajustables</h4>
+        <p>Configura longitud de función, complejidad, parámetros, anidamiento y más desde <code>config.py</code> o la barra lateral.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Muestras -->
+  <section>
+    <h2>Muestras incluidas</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Archivo</th><th>Propósito</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>samples/humano.py</code></td><td>Código escrito por humano, estilo natural, baja probabilidad de IA.</td></tr>
+          <tr><td><code>samples/generado_ia.py</code></td><td>Código generado por asistente, alta probabilidad de IA, docstrings y type hints formales.</td></tr>
+          <tr><td><code>samples/con_errores.py</code></td><td>Errores y malas prácticas deliberados para validar la detección.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>ScanPy – Analizador de Código Python con LLM Local &copy; 2026</p>
+  <p>Desarrollado como parte del curso <em>Desarrollo Adaptativo e Integrado del Software</em></p>
+  <p>
+    <a href="https://github.com/tu-usuario/ScanPy" target="_blank" style="color: var(--accent-cyan); text-decoration: none;">GitHub</a>
+    &bull;
+    <a href="docs/guia_usuario.md" target="_blank" style="color: var(--accent-cyan); text-decoration: none;">Guía de usuario</a>
+  </p>
+</footer>
+
+</body>
+</html>
