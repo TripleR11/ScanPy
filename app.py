@@ -13,8 +13,8 @@ from config import MODELO, OLLAMA_URL
 from src.report import generar_reporte
 
 st.set_page_config(
-    page_title="Codaudit · Analizador de Código",
-    page_icon="🧬",
+    page_title="ScanPy · Analizador de Código Python",
+    page_icon="🔍",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -383,8 +383,8 @@ st.markdown(
     f"""
     <div class="app-header">
         <div>
-            <h1>🧬 Codaudit</h1>
-            <p>Pipeline híbrido: análisis estático objetivo + diagnóstico LLM local.
+            <h1>🔍 ScanPy</h1>
+            <p>Analizador híbrido de código Python: análisis estático + LLM local (Ollama).
             Detecta errores, malas prácticas y estima autoría por IA. Todo offline.</p>
         </div>
         <div class="tech-tags">
